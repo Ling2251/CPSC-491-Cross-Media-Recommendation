@@ -300,7 +300,7 @@ describe("App Authentication and Session Restoration", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText("Landing Page")
+        screen.getByRole("heading", { name: /Find your next obsession/i })
       ).toBeInTheDocument();
       expect(screen.getByTestId("location")).toHaveTextContent("/");
     });
@@ -310,12 +310,34 @@ describe("App Authentication and Session Restoration", () => {
     ).toBeNull();
   });
 
-  it("renders the landing page", async () => {
+  it("renders Discover and guest account links at the homepage", async () => {
     renderApp("/");
 
-    expect(
-      screen.getByText("Landing Page")
-    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Find your next obsession/i })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Log In" })).toHaveAttribute("href", "/login");
+    expect(screen.getByRole("link", { name: "Sign Up" })).toHaveAttribute("href", "/signup");
+  });
+
+  it("navigates from the homepage to login", async () => {
+    renderApp("/");
+    fireEvent.click(await screen.findByRole("link", { name: "Log In" }));
+    expect(await screen.findByText("Landing Page")).toBeInTheDocument();
+    expect(screen.getByTestId("location")).toHaveTextContent("/login");
+  });
+
+  it("navigates from the homepage to signup", async () => {
+    renderApp("/");
+    fireEvent.click(await screen.findByRole("link", { name: "Sign Up" }));
+    expect(await screen.findByText("Signup Page")).toBeInTheDocument();
+    expect(screen.getByTestId("location")).toHaveTextContent("/signup");
+  });
+
+  it("hides guest account links after restoring an authenticated session", async () => {
+    localStorage.setItem("token", "valid-token");
+    fetch.mockResolvedValue({ ok: true, status: 200, json: async () => ({ user: mockUser }) });
+    renderApp("/");
+    expect(await screen.findByRole("navigation", { name: "Main navigation" })).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Account navigation" })).not.toBeInTheDocument();
   });
 
   it("renders the landing page on /login as well", async () => {
