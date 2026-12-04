@@ -30,6 +30,10 @@ psql -d cross_media_recommendation -f database/schema/schema.sql
 
 # Load reference/seed data
 psql -d cross_media_recommendation -f database/seed/seed_initial_tags.sql
+
+# Add approved tags and sample interactions for the Friend Recommendation
+# live demo (expects active user 1 "demo users" and user 4 "test 2")
+psql -d cross_media_recommendation -f database/seed/seed_friend_recommendation_demo.sql
 ```
 
 ### Using the migration runner and scripts instead
@@ -61,6 +65,11 @@ PGUSER=postgres PGPASSWORD=<password> PGDATABASE=cross_media_recommendation npm 
 Connection settings come from the standard `PGHOST`/`PGPORT`/`PGUSER`/`PGPASSWORD`/`PGDATABASE`
 environment variables (see `scripts/db.js`), defaulting to `localhost:5432`, user `postgres`,
 database `cross_media_recommendation`.
+
+The Friend Recommendation demo seed is additive and safe to re-run: it adds
+approved tags and interactions for users 1 and 4, and does not change accounts,
+existing interactions, or friendship requests. It checks that the expected demo
+accounts, catalog media, and taxonomy tags exist before inserting anything.
 
 ## Schema overview
 
