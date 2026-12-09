@@ -310,9 +310,11 @@ function FriendSuggestionsPage({ userId }) {
               : "No matches in this category"}
           </h2>
           <p>
-            {eligibleUsers.length === 0
-              ? "There aren’t any new people to show right now. Refresh later to see new recommendations."
-              : `There are no suggestions in ${FILTERS.find((filter) => filter.value === activeFilter)?.label}. Try another filter.`}
+          {eligibleUsers.length === 0
+            ? "There are no new friend suggestions available right now. Check back later or refresh to see updated recommendations."
+            : `There are no suggestions in ${FILTERS.find(
+                (filter) => filter.value === activeFilter
+              )?.label}. Try another category or view all suggestions.`}
           </p>
           {activeFilter !== "all" && eligibleUsers.length > 0 && (
             <button
@@ -398,7 +400,8 @@ function FriendSuggestionsPage({ userId }) {
                 </div>
               ))}
             </div>
-            {selectedUser.shared_tags?.length > 0 && (
+            {Array.isArray(selectedUser.shared_tags) &&
+            selectedUser.shared_tags.length > 0 ? (
               <div className="fr-tags" aria-label="Shared interests">
                 {selectedUser.shared_tags.map((tag) => (
                   <span className="fr-tag" key={tag}>
@@ -406,6 +409,10 @@ function FriendSuggestionsPage({ userId }) {
                   </span>
                 ))}
               </div>
+            ) : (
+              <p className="suggestions-interest-feedback">
+                No shared interests have been identified yet.
+              </p>
             )}
           </section>
         </div>
