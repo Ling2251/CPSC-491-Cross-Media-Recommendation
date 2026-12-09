@@ -264,4 +264,130 @@ describe("FriendSuggestionsPage", () => {
       within(lunaCard).getByRole("button", { name: "Add LoFiLuna as a friend" })
     ).toBeEnabled();
   });
+
+  test("provides feedback for a zero-percent match", async () => {
+    friendRecommendationApi.getRecommendations.mockResolvedValueOnce({
+      userId: 1,
+      recommendations: [
+        {
+          user_id: 5,
+          username: "Lily",
+          similarity_score: 0,
+          scores: { video: 0, audio: 0, text: 0 },
+          media_types: [],
+          shared_tags: [],
+        },
+      ],
+    });
+  
+    renderPage({ userId: 1 });
+  
+    const card = (await screen.findByText("Lily"))
+      .closest("article");
+  
+    expect(
+      within(card).getByText("0% match")
+    ).toBeInTheDocument();
+  
+    expect(
+      within(card).getByText("No shared interests identified yet")
+    ).toBeInTheDocument();
+  
+    expect(
+      within(card).getByText(/A 0% match may indicate/)
+    ).toBeInTheDocument();
+  });
+
+  test("handles missing shared-interest data", async () => {
+    friendRecommendationApi.getRecommendations.mockResolvedValueOnce({
+      userId: 1,
+      recommendations: [
+        {
+          user_id: 5,
+          username: "MissingTagsUser",
+          similarity_score: 0.5,
+          scores: { video: 0.5, audio: 0, text: 0 },
+          media_types: ["movies"],
+        },
+      ],
+    });
+  
+    renderPage({ userId: 1 });
+  
+    const card = (await screen.findByText("MissingTagsUser"))
+      .closest("article");
+  
+    expect(
+      within(card).getByText("50% match")
+    ).toBeInTheDocument();
+  
+    expect(
+      within(card).getByText("No shared interests identified yet")
+    ).toBeInTheDocument();
+  
+    expect(
+      within(card).queryByText(/A 0% match may indicate/)
+    ).not.toBeInTheDocument();
+  });
+
+  test("preserves shared-interest tags for positive matches", async () => {
+    renderPage({ userId: 1 });
+  
+    const card = (await screen.findByText("LoFiLuna"))
+      .closest("article");
+  
+    expect(
+      within(card).getByText("65% match")
+    ).toBeInTheDocument();
+  
+    expect(
+      within(card).getByText("jazz")
+    ).toBeInTheDocument();
+  
+    expect(
+      within(card).getByText("chill")
+    ).toBeInTheDocument();
+  
+    expect(
+      within(card).queryByText("No shared interests identified yet")
+    ).not.toBeInTheDocument();
+  });
+
+  test("shows feedback in profiles without shared interests", async () => {
+    friendRecommendationApi.getRecommendations.mockResolvedValueOnce({
+      userId: 1,
+      recommendations: [
+        {
+          user_id: 5,
+          username: "Lily",
+          similarity_score: 0,
+          scores: { video: 0, audio: 0, text: 0 },
+          media_types: [],
+          shared_tags: [],
+        },
+      ],
+    });
+  
+    renderPage({ userId: 1 });
+  
+    const card = (await screen.findByText("Lily"))
+      .closest("article");
+  
+    fireEvent.click(
+      within(card).getByRole("button", {
+        name: "View Lily's profile",
+      })
+    );
+  
+    const dialog = screen.getByRole("dialog");
+  
+    expect(
+      within(dialog).getByText(
+        "No shared interests have been identified yet."
+      )
+    ).toBeInTheDocument();
+  });
+
+  
+
 });
