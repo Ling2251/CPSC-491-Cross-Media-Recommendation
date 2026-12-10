@@ -1,6 +1,7 @@
 import { useState } from "react"
-import { useLocation } from "react-router-dom"
+import { Link, useLocation } from "react-router-dom"
 import { persistAuthToken } from "../services/authSession"
+import "./Signup.css"
 
 function Login({ onLogin }) {
   const location = useLocation()
@@ -60,29 +61,31 @@ function Login({ onLogin }) {
   }
 
   return (
-    <div>
-      <h1>Login</h1>
+    <main className="signup-page">
+      <section className="signup-panel">
+      <p className="signup-eyebrow">WELCOME BACK TO CROSSMEDIA</p>
+      <h1>Log in to your account</h1>
+      <p className="signup-description">Pick up where you left off and discover more of what you love.</p>
 
       <form onSubmit={handleSubmit}>
-        <div>
+        <div className="signup-field">
           <label htmlFor="login-email">Email</label>
-          <br />
           <input
             id="login-email"
             type="email"
+            autoComplete="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
           />
         </div>
 
-        <br />
 
-        <div>
+        <div className="signup-field">
           <label htmlFor="login-password">Password</label>
-          <br />
           <input
             id="login-password"
             type="password"
+            autoComplete="current-password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
           />
@@ -103,8 +106,11 @@ function Login({ onLogin }) {
         </button>
       </form>
 
-      <p>{message}</p>
-    </div>
+      {message && <p className="signup-message" role="status">{message}</p>}
+      <p className="signup-login-prompt">Don't have an account? <Link to="/signup">Sign up</Link></p>
+      <Link className="signup-back-link" to="/discover">← Back to Discover</Link>
+      </section>
+    </main>
   )
 }
 
