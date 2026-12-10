@@ -12,6 +12,12 @@ const FriendCard = ({
   );
   const username = user.username || "New member";
 
+  const sharedTags = Array.isArray(user.shared_tags)
+  ? user.shared_tags
+  : [];
+
+  const hasSharedInterests = sharedTags.length > 0;
+
   return (
     <article className="fr-card">
       <div className="fr-card-top">
@@ -54,14 +60,30 @@ const FriendCard = ({
 
       {user.bio && <p className="fr-bio">{user.bio}</p>}
 
-      {user.shared_tags?.length > 0 && (
-        <div className="fr-tags">
-          {user.shared_tags.slice(0, 4).map((tag) => (
+      {hasSharedInterests ? (
+        <div className="fr-tags" aria-label="Shared interests">
+          {sharedTags.slice(0, 4).map((tag) => (
             <span key={tag} className="fr-tag">
               {tag}
             </span>
           ))}
         </div>
+      ) : (
+        <div className="suggestions-interest-feedback">
+          <p className="suggestions-feedback-title">
+            No shared interests identified yet
+          </p>
+          <p className="suggestions-feedback-description">
+            Shared-interest information is currently unavailable.
+          </p>
+        </div>
+      )}
+
+      {scorePct === 0 && (
+        <p className="suggestions-zero-match">
+          A 0% match may indicate limited media interaction
+          data or different media preferences.
+        </p>
       )}
 
       <div className="fr-actions">

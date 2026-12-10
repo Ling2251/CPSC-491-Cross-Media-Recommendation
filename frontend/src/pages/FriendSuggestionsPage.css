@@ -284,6 +284,39 @@
   outline-offset: 3px;
 }
 
+/* Recommendation feedback */
+
+.suggestions-page .suggestions-interest-feedback {
+  margin: 0;
+  padding: 12px;
+  color: #bbbbbb;
+  background: #242424;
+  border: 1px solid #393939;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.suggestions-feedback-title {
+  margin: 0 0 6px;
+  color: #dddddd;
+  font-weight: 600;
+}
+
+.suggestions-feedback-description {
+  margin: 0;
+  color: #aaaaaa;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.suggestions-zero-match {
+  margin: 0;
+  color: #aaaaaa;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 @media (max-width: 700px) {
   .suggestions-page {
     padding: 32px 20px 64px;
