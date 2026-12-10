@@ -1,6 +1,4 @@
 
-console.log("CPSC491-190 performance test temporarily disabled.");
-process.exit(0);
 
 const assert = require("assert");
 const { performance } = require("perf_hooks");

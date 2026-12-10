@@ -103,6 +103,10 @@ jobs:
         working-directory: database/scripts
         run: npm run test:profile
 
+      - name: Run media query performance baseline
+          working-directory: database/scripts
+          run: npm run test:performance
+          
       - name: Run TMDb fetch/retry tests
         working-directory: database/scripts
         run: npm run test:fetch
