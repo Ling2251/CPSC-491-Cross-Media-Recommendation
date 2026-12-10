@@ -132,7 +132,7 @@ function AiRecommendationsPage() {
       </header>
 
       <form className="ai-preferences" onSubmit={handleSubmit}>
-        <fieldset>
+        <fieldset disabled={busy}>
           <legend>Favorite genres</legend>
           {GENRES.map((genre) => (
             <label key={genre}>
@@ -151,7 +151,7 @@ function AiRecommendationsPage() {
           ))}
         </fieldset>
 
-        <fieldset>
+        <fieldset disabled={busy}>
           <legend>Languages</legend>
           {LANGUAGES.map((language) => (
             <label key={language}>
@@ -171,7 +171,7 @@ function AiRecommendationsPage() {
           <p className="ai-note">Languages are saved now and will affect ranking once media has language data.</p>
         </fieldset>
 
-        <fieldset>
+        <fieldset disabled={busy}>
           <legend>Content types</legend>
           {CONTENT_TYPES.map((type) => (
             <label key={type.value}>
@@ -194,6 +194,7 @@ function AiRecommendationsPage() {
           Minimum rating
           <input
             type="number"
+            disabled={busy}
             min="0"
             max="10"
             step="0.5"
@@ -207,6 +208,7 @@ function AiRecommendationsPage() {
         <label className="ai-field">
           <input
             type="checkbox"
+            disabled={busy}
             checked={preferences.discovery_interest}
             onChange={(event) =>
               setPreferences((prev) => ({ ...prev, discovery_interest: event.target.checked }))
@@ -216,7 +218,7 @@ function AiRecommendationsPage() {
         </label>
 
         <button type="submit" disabled={busy}>
-          Save preferences
+          {busy ? "Please wait..." : "Save preferences"}
         </button>
       </form>
 

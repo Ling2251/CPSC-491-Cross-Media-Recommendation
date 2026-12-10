@@ -71,10 +71,74 @@ describe("AiRecommendationsPage", () => {
 
     renderPage();
 
-    const results = await screen.findByRole("list");
+    await screen.findByText("Dark Drama");
+
+    const results = screen.getByRole("list");
     expect(within(results).getByText("Dark Drama")).toBeInTheDocument();
     expect(within(results).getByText("matches your genres (Drama)")).toBeInTheDocument();
     expect(screen.getByRole("checkbox", { name: "Drama" })).toBeChecked();
+  });
+
+  it("disables preference editing while saved preferences are loading", async () => {
+    localStorage.setItem("token", tokenFor({ userId: 7 }));
+
+    let resolvePreferences;
+
+    fetch.mockImplementation((url) => {
+      if (url === `${AI_API_URL}/preferences/7`) {
+        return new Promise((resolve) => {
+          resolvePreferences = resolve;
+        });
+      }
+
+      if (url === `${AI_API_URL}/recommend/7?top_n=5`) {
+        return Promise.resolve(jsonResponse(200, RECOMMENDATIONS));
+      }
+
+      return Promise.reject(new Error(`unexpected request ${url}`));
+    });
+
+    renderPage();
+
+    await waitFor(() => {
+      expect(resolvePreferences).toBeTypeOf("function");
+    });
+
+    for (const checkbox of screen.getAllByRole("checkbox")) {
+      expect(checkbox).toBeDisabled();
+    }
+
+    expect(screen.getByRole("spinbutton", {
+      name: /minimum rating/i
+    })).toBeDisabled();
+
+    expect(screen.getByRole("button", {
+      name: /please wait/i
+    })).toBeDisabled();
+
+    resolvePreferences(jsonResponse(200, SAVED));
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", {
+        name: /save preferences/i
+      })).toBeEnabled();
+    });
+
+    for (const checkbox of screen.getAllByRole("checkbox")) {
+      expect(checkbox).toBeEnabled();
+    }
+
+    expect(screen.getByRole("spinbutton", {
+      name: /minimum rating/i
+    })).toBeEnabled();
+
+    expect(screen.getByRole("checkbox", {
+      name: "Drama"
+    })).toBeChecked();
+
+    expect(screen.getByRole("checkbox", {
+      name: "English"
+    })).toBeChecked();
   });
 
   it("prompts for preferences when none are saved yet", async () => {
@@ -92,7 +156,16 @@ describe("AiRecommendationsPage", () => {
     const user = userEvent.setup();
 
     renderPage();
-    await user.click(await screen.findByRole("button", { name: /save preferences/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", {
+        name: /save preferences/i
+      })).toBeEnabled();
+    });
+
+    await user.click(screen.getByRole("button", {
+      name: /save preferences/i
+    }));
 
     expect(screen.getByRole("status")).toHaveTextContent("Choose at least one genre.");
     const putCalls = fetch.mock.calls.filter(([, options]) => options?.method === "PUT");
@@ -112,7 +185,14 @@ describe("AiRecommendationsPage", () => {
     const user = userEvent.setup();
 
     renderPage();
-    await user.click(await screen.findByRole("checkbox", { name: "Drama" }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("checkbox", {
+        name: "Drama"
+      })).toBeEnabled();
+    });
+
+    await user.click(screen.getByRole("checkbox", { name: "Drama" }));
     await user.click(screen.getByRole("checkbox", { name: "English" }));
     await user.click(screen.getByRole("button", { name: /save preferences/i }));
 
@@ -124,6 +204,75 @@ describe("AiRecommendationsPage", () => {
       favorite_genres: ["Drama"],
       preferred_languages: ["English"],
     });
+  });
+  it("disables preference editing while preferences are saving", async () => {
+    localStorage.setItem("token", tokenFor({ userId: 7 }));
+
+    let resolveSave;
+
+    fetch.mockImplementation((url, options) => {
+      if (url === `${AI_API_URL}/preferences/7` && options?.method === "PUT") {
+        return new Promise((resolve) => {
+          resolveSave = resolve;
+        });
+      }
+
+      if (url === `${AI_API_URL}/preferences/7`) {
+        return Promise.resolve(jsonResponse(200, SAVED));
+      }
+
+      if (url === `${AI_API_URL}/recommend/7?top_n=5`) {
+        return Promise.resolve(jsonResponse(200, RECOMMENDATIONS));
+      }
+
+      return Promise.reject(new Error(`unexpected request ${url}`));
+    });
+
+    const user = userEvent.setup();
+
+    renderPage();
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", {
+        name: /save preferences/i
+      })).toBeEnabled();
+    });
+
+    await user.click(screen.getByRole("button", {
+      name: /save preferences/i
+    }));
+
+    await waitFor(() => {
+      expect(resolveSave).toBeTypeOf("function");
+    });
+
+    for (const checkbox of screen.getAllByRole("checkbox")) {
+      expect(checkbox).toBeDisabled();
+    }
+
+    expect(screen.getByRole("spinbutton", {
+      name: /minimum rating/i
+    })).toBeDisabled();
+
+    expect(screen.getByRole("button", {
+      name: /please wait/i
+    })).toBeDisabled();
+
+    resolveSave(jsonResponse(200, SAVED));
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", {
+        name: /save preferences/i
+      })).toBeEnabled();
+    });
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Preferences saved."
+    );
+
+    for (const checkbox of screen.getAllByRole("checkbox")) {
+      expect(checkbox).toBeEnabled();
+    }
   });
 
   it("shows a clear message when the server refuses access", async () => {
