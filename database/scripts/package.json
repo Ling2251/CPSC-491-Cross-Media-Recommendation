@@ -14,7 +14,7 @@
     "test:catalog": "node test-media-catalog.js",
     "test:openlibrary": "node test-openlibrary-adapter.js",
     "test:book-integration": "node test-book-import-integration.js",
-    "test:fetch": "node test-tmdb-fetch.js"
+    "test:fetch": "node test-tmdb-fetch.js",
     "test:performance": "node test-query-performance.js"
   },
   "dependencies": {
