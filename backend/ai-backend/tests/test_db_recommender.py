@@ -119,3 +119,34 @@ def test_reason_lists_matching_genres_in_sorted_order():
     )
 
     assert results[0].reason == "matches your genres (Action, Drama)"
+
+
+def test_genre_matching_is_case_insensitive():
+    candidates = [
+        _candidate(1, "Drama Movie", ["drama"]),
+    ]
+
+    results = rank_candidates(
+        candidates,
+        _preferences(["Drama"]),
+        top_n=5,
+    )
+
+    assert len(results) == 1
+    assert results[0].score == 2.0
+    assert results[0].reason == "matches your genres (Drama)"
+
+
+def test_genre_matching_ignores_extra_whitespace():
+    candidates = [
+        _candidate(1, "Action Movie", [" Action "]),
+    ]
+
+    results = rank_candidates(
+        candidates,
+        _preferences(["Action"]),
+        top_n=5,
+    )
+
+    assert len(results) == 1
+    assert results[0].score == 2.0
