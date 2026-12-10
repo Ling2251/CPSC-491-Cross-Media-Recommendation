@@ -10,10 +10,23 @@ GENRE_MATCH_SCORE = 2.0
 def rank_candidates(
     candidates: List[CandidateMedia], preferences: PreferenceInput, top_n: int
 ) -> List[Recommendation]:
-    selected = set(preferences.favorite_genres)
+    selected = {
+        genre.strip().casefold(): genre.strip()
+        for genre in preferences.favorite_genres
+        if genre.strip()
+    }
+
     scored = []
     for candidate in candidates:
-        matched = sorted(selected & set(candidate.genres))
+        candidate_genres = {
+            genre.strip().casefold()
+            for genre in candidate.genres
+            if genre.strip()
+        }
+
+        matched_keys = selected.keys() & candidate_genres
+        matched = sorted(selected[key] for key in matched_keys)
+
         if matched:
             scored.append((candidate, GENRE_MATCH_SCORE * len(matched), matched))
 
