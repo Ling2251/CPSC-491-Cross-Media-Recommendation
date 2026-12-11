@@ -277,4 +277,41 @@
   .media-detail-card {
     padding: 24px;
   }
+  .media-action-button {
+  padding: 10px 22px;
+  border: none;
+  border-radius: 24px;
+  background: #ed6227;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.media-action-button:hover:not(:disabled) {
+  background: #ff793e;
+}
+
+.media-action-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.media-review-input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #444444;
+  border-radius: 10px;
+  background: #171717;
+  color: #ffffff;
+  font: inherit;
+  resize: vertical;
+  margin-bottom: 12px;
+}
+
+.media-review-input:focus {
+  outline: 2px solid #ed6227;
+  outline-offset: 2px;
+}
 }
