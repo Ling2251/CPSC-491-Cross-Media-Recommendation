@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { friendshipApi } from "../../services/friendshipApi";
@@ -34,24 +35,15 @@ function getOtherUserId(friendship, currentUserId) {
 // REUSABLE USER CARD
 // ==========================================
 
-function UserCard({ userId, name, subtitle, children }) {
-  const displayName =
-    (typeof name === "string" ? name.trim() : "") ||
-    (userId == null ? "Unknown User" : `User #${userId}`);
-
+function UserCard({ userId, subtitle, children }) {
   return (
     <article className="fr-card">
       <div className="fr-card-top">
-        <div
-          className="fr-avatar fr-avatar-fallback"
-          aria-hidden="true"
-        >
-          {displayName.charAt(0).toUpperCase()}
-        </div>
-
         <div className="fr-identity">
           <h3 className="fr-username">
-            {displayName}
+            {userId == null
+              ? "Unknown User"
+              : `User #${userId}`}
           </h3>
 
           <span className="fr-score-label">
@@ -351,7 +343,6 @@ export default function FriendsPageApi() {
                   <UserCard
                     key={request.id}
                     userId={request.requesterId}
-                    name={request.requesterName}
                     subtitle="Friend Request"
                   >
                     <div className="fr-actions">
@@ -408,18 +399,10 @@ export default function FriendsPageApi() {
                     currentUserId
                   );
 
-                  const friendName =
-                    Number(friendship.requesterId) === Number(currentUserId)
-                      ? friendship.receiverName
-                      : Number(friendship.receiverId) === Number(currentUserId)
-                        ? friendship.requesterName
-                        : null;
-
                   return (
                     <UserCard
                       key={friendship.id}
                       userId={friendId}
-                      name={friendName}
                       subtitle="Friend"
                     >
                       <div className="fr-actions">
@@ -461,7 +444,6 @@ export default function FriendsPageApi() {
                   <UserCard
                     key={request.id}
                     userId={request.receiverId}
-                    name={request.receiverName}
                     subtitle="Request Pending"
                   >
                     <div className="fr-actions">

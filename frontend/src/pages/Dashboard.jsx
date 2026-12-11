@@ -33,6 +33,12 @@ const features = [
     path: "/activity-feed",
     icon: "📰",
   },
+  {
+    title: "Media Forums",
+    description: "Join discussions about movies and other media.",
+    path: "/media-forum/1",
+    icon: "💬",
+  },
 ];
 
 export default function Dashboard({ user }) {

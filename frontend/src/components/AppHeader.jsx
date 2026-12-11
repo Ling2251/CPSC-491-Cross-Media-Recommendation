@@ -8,6 +8,7 @@ const NAV_ITEMS = [
   { label: "Friends", to: "/friends" },
   { label: "Suggestions", to: "/suggestions" },
   { label: "Activity", to: "/activity-feed" },
+  { label: "Forum", to: "/media-forum/1" },
   { label: "AI Recommendations", to: "/ai-recommendations" },
 ];
 
@@ -22,7 +23,7 @@ export default function AppHeader({ onLogout }) {
         {NAV_ITEMS.map((item) => (
           <Link
             className={item.to === "/dashboard" ? "auth-dashboard-link" : ""}
-            key={item.label}
+            key={item.to}
             to={item.to}
           >
             {item.label}

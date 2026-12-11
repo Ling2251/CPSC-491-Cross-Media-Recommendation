@@ -92,8 +92,6 @@ function formatFriendship(row) {
     id: row.id,
     requesterId: row.requester_id,
     receiverId: row.receiver_id,
-    requesterName: row.requester_name,
-    receiverName: row.receiver_name,
     status: row.status.toUpperCase(),
     createdAt: row.created_at,
   };

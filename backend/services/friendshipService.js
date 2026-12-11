@@ -20,63 +20,54 @@ class FriendshipService {
   // GET ACCEPTED FRIENDSHIPS
   // ==========================================
   async getFriends(userId) {
-  validateId(userId, "userId");
+    validateId(userId, "userId");
 
-  const result = await pool.query(
-    `SELECT
-       f.*,
-       requester.name AS requester_name,
-       receiver.name AS receiver_name
-     FROM friendships f
-     JOIN users requester ON requester.id = f.requester_id
-     JOIN users receiver ON receiver.id = f.receiver_id
-     WHERE (f.requester_id = $1 OR f.receiver_id = $1)
-       AND f.status = 'accepted'
-     ORDER BY f.created_at DESC`,
-    [userId]
-  );
+    const result = await pool.query(
+      `SELECT *
+       FROM friendships
+       WHERE (requester_id = $1 OR receiver_id = $1)
+         AND status = 'accepted'
+       ORDER BY created_at DESC`,
+      [userId]
+    );
 
-  return result.rows;
-}
+    return result.rows;
+  }
 
-async getIncomingRequests(userId) {
-  validateId(userId, "userId");
+  // ==========================================
+  // GET INCOMING FRIEND REQUESTS
+  // ==========================================
+  async getIncomingRequests(userId) {
+    validateId(userId, "userId");
 
-  const result = await pool.query(
-    `SELECT
-       f.*,
-       requester.name AS requester_name,
-       receiver.name AS receiver_name
-     FROM friendships f
-     JOIN users requester ON requester.id = f.requester_id
-     JOIN users receiver ON receiver.id = f.receiver_id
-     WHERE f.receiver_id = $1
-       AND f.status = 'pending'
-     ORDER BY f.created_at DESC`,
-    [userId]
-  );
+    const result = await pool.query(
+      `SELECT *
+       FROM friendships
+       WHERE receiver_id = $1
+         AND status = 'pending'
+       ORDER BY created_at DESC`,
+      [userId]
+    );
 
-  return result.rows;
-}
+    return result.rows;
+  }
 
-async getOutgoingRequests(userId) {
-  validateId(userId, "userId");
+  // ==========================================
+  // GET OUTGOING FRIEND REQUESTS
+  // ==========================================
+  async getOutgoingRequests(userId) {
+    validateId(userId, "userId");
 
-  const result = await pool.query(
-    `SELECT
-       f.*,
-       requester.name AS requester_name,
-       receiver.name AS receiver_name
-     FROM friendships f
-     JOIN users requester ON requester.id = f.requester_id
-     JOIN users receiver ON receiver.id = f.receiver_id
-     WHERE f.requester_id = $1
-       AND f.status = 'pending'
-     ORDER BY f.created_at DESC`,
-    [userId]
-  );
+    const result = await pool.query(
+      `SELECT *
+       FROM friendships
+       WHERE requester_id = $1
+         AND status = 'pending'
+       ORDER BY created_at DESC`,
+      [userId]
+    );
 
-  return result.rows;
+    return result.rows;
   }
 
   // ==========================================
