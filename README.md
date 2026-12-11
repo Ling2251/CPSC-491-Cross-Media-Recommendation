@@ -1,12 +1,9 @@
 # CPSC-491 Cross-Media Recommendation
 
-A cross-media recommendation and social application. The development
-stack includes a React frontend, a Node/Express application API, a FastAPI
-Friend Recommendation service, a FastAPI AI Recommendation service,
-and PostgreSQL.
-
-The application supports both local PostgreSQL development and a shared
-PostgreSQL database hosted on Supabase for group integration testing.
+A cross-media recommendation and social application. The local development
+stack has a React frontend, a Node/Express application API, a FastAPI Friend
+Recommendation service, and PostgreSQL. There is also a separate AI
+Recommendation prototype under `backend/ai-backend`.
 
 ## Requirements
 
@@ -45,17 +42,10 @@ PGDATABASE=cross_media_recommendation
 JWT_SECRET=replace-with-a-long-random-secret
 ```
 
-Keep `backend/.env` local; do not commit credentials.
-
-The Express API, Friend Recommendation API, and AI Recommendation API
-must use the **same** `JWT_SECRET` within each development environment
-to issue and verify authentication tokens.
-
-The AI Recommendation API requires `JWT_SECRET` to be loaded into its
-runtime environment before startup.
-
-You can use `DATABASE_URL` instead of the `PG*` variables to connect
-to a hosted PostgreSQL database such as Supabase.
+Keep `backend/.env` local; do not commit credentials. The Express API and Friend
+Recommendation service must use the **same** `JWT_SECRET`. You can use
+`DATABASE_URL` instead of the `PG*` variables if that is how your PostgreSQL
+instance is configured.
 
 ### 3. Create the database schema and reference tags
 
@@ -96,27 +86,7 @@ cd backend
 Runs at `http://localhost:8000`; its API documentation is at
 `http://localhost:8000/docs`.
 
-**Terminal 3 — AI Recommendation API**:
-
-```sh
-cd backend/ai-backend
-.venv/bin/python -m uvicorn app.main:app --reload --port 8001
-```
-
-On Windows PowerShell:
-
-```powershell
-cd backend/ai-backend
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8001
-```
-
-Complete the AI backend dependency and environment setup described below
-before starting this service.
-
-Runs at `http://localhost:8001`; its API documentation is at
-`http://localhost:8001/docs`.
-
-**Terminal 4 — React frontend**:
+**Terminal 3 — React frontend**:
 
 ```sh
 npm run dev --prefix frontend
@@ -125,29 +95,9 @@ npm run dev --prefix frontend
 Open the Vite URL printed in the terminal (normally
 `http://localhost:5173`). Stop each service with `Ctrl+C`.
 
-### Default application ports
-
-| Service | Port |
-| --- | --- |
-| React frontend | 5173 |
-| Node/Express API | 3001 |
-| Friend Recommendation API | 8000 |
-| AI Recommendation API | 8001 |
-
-The Friend Recommendation API and AI Recommendation API use separate
-ports so both services can run simultaneously.
-
-The frontend uses these default API URLs. To override them, create a
-local `frontend/.env.local` file:
-
-```dotenv
-VITE_API_URL=http://localhost:3001
-VITE_RECOMMENDATION_API_URL=http://localhost:8000
-VITE_AI_API_URL=http://localhost:8001
-```
-
-Restart Vite after changing frontend environment variables.
-Do not commit local environment configuration files.
+The frontend defaults to the API URLs above. To override them, configure
+`VITE_API_URL`, `VITE_RECOMMENDATION_API_URL`, or `VITE_AI_API_URL` in the
+frontend environment before starting Vite.
 
 ### Quick Friend Suggestions preview
 
@@ -169,13 +119,9 @@ or catalog items. See [database/README.md](./database/README.md).
 
 ## Standalone AI Recommendation prototype
 
-`backend/ai-backend` is a separate FastAPI application configured to use
-port 8001. The Friend Recommendation API remains on port 8000.
-
-Both recommendation services can run simultaneously using their
-respective ports.
-
-For first-time AI backend setup:
+`backend/ai-backend` is a separate FastAPI application. It also defaults to port
+8000, so run it on a different port when the Friend Recommendation API is
+running:
 
 ```sh
 cd backend/ai-backend
@@ -184,18 +130,10 @@ python3 -m venv .venv
 .venv/bin/python -m uvicorn app.main:app --reload --port 8001
 ```
 
-Its API documentation is available at `http://localhost:8001/docs`.
-
-The frontend connects to this service on port 8001 by default.
-The `VITE_AI_API_URL` environment variable can override this URL
-when needed.
-
-Before starting the AI backend, configure `JWT_SECRET` and `DATABASE_URL`
-in its runtime environment to enable authenticated, database-backed
-recommendations.
-
-See [backend/ai-backend/README.md](./backend/ai-backend/README.md)
-for its endpoints, data modes, and tests.
+Its API docs are at `http://localhost:8001/docs`. To point the frontend at this
+service, set `VITE_AI_API_URL=http://localhost:8001` before starting Vite. See
+[backend/ai-backend/README.md](./backend/ai-backend/README.md) for its endpoints,
+data modes, and tests.
 
 ## Run tests
 
