@@ -17,6 +17,12 @@ const CONTENT_TYPES = [
   { value: "book", label: "Books" },
   { value: "podcast", label: "Podcasts" },
 ];
+const MEDIA_TYPE_LABELS = {
+  movie: "Movie",
+  tv_series: "TV Series",
+  book: "Book",
+  podcast: "Podcast",
+};
 const DEFAULT_PREFERENCES = {
   favorite_genres: [],
   preferred_languages: [],
@@ -31,6 +37,65 @@ function toggleValue(list, value) {
 
 const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === "true";
 const DEMO_USER_ID = 1;
+
+function RecommendationCard({ item }) {
+  const [failedCoverUrl, setFailedCoverUrl] = useState(null);
+
+  const mediaType = MEDIA_TYPE_LABELS[item.media_type];
+  const releaseYear = item.release_date?.slice(0, 4);
+  const metadata = [mediaType, releaseYear]
+    .filter(Boolean)
+    .join(" · ");
+
+  const hasCover =
+    item.cover_image_url &&
+    failedCoverUrl !== item.cover_image_url;
+
+  return (
+    <li className="ai-result-card">
+      <div className="ai-cover">
+        {hasCover ? (
+          <img
+            src={item.cover_image_url}
+            alt={`Cover for ${item.title}`}
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            onError={() => setFailedCoverUrl(item.cover_image_url)}
+          />
+        ) : (
+          <div className="ai-cover-placeholder">
+            <span>{mediaType || "Media"}</span>
+            <span>Cover unavailable</span>
+          </div>
+        )}
+      </div>
+
+      <div className="ai-card-content">
+        <h3>{item.title}</h3>
+
+        {metadata && (
+          <p className="ai-card-meta">{metadata}</p>
+        )}
+
+        <p className="ai-description">
+          {item.description?.trim() ||
+            "No description available."}
+        </p>
+
+        <div className="ai-card-reason">
+          <span className="ai-reason-label">
+            Why we recommend this
+          </span>
+          <p>{item.reason}</p>
+        </div>
+
+        <span className="ai-score">
+          Match score: {item.score}
+        </span>
+      </div>
+    </li>
+  );
+}
 
 function AiRecommendationsPage() {
   const [token] = useState(() => (DEMO_MODE ? null : getStoredToken()));
@@ -127,7 +192,7 @@ function AiRecommendationsPage() {
         <p className="ai-eyebrow">Your next favorite thing</p>
         <h1>AI Recommendations</h1>
         <p className="ai-subtitle">
-          Pick the genres, languages, and formats you love, and get movies ranked for you.
+          Discover movies, TV series, books, and podcasts based on your favorite genres and content types.
         </p>
       </header>
 
@@ -233,11 +298,10 @@ function AiRecommendationsPage() {
         )}
         <ol className="ai-results">
           {recommendations.map((item) => (
-            <li key={item.media_id}>
-              <strong>{item.title}</strong>
-              <span className="ai-score">Score {item.score}</span>
-              <p>{item.reason}</p>
-            </li>
+            <RecommendationCard
+              key={item.media_id}
+              item={item}
+            />
           ))}
         </ol>
       </section>

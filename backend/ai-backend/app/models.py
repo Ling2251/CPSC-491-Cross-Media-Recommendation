@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import List, Optional
 
 from pydantic import BaseModel
@@ -46,6 +46,10 @@ class Recommendation(BaseModel):
     title: str
     score: float
     reason: str
+    media_type: Optional[str] = None
+    description: Optional[str] = None
+    cover_image_url: Optional[str] = None
+    release_date: Optional[date] = None
 
 
 class RecommendationResponse(BaseModel):
