@@ -205,6 +205,9 @@ async function main() {
       "expected benchmark media to contain all approved test tags"
     );
 
+
+
+    await client.query("ANALYZE media_tags");
     /*
      * Measure the unified media-plus-approved-tags query before
      * creating the temporary composite index.

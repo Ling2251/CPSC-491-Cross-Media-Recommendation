@@ -63,11 +63,11 @@ jobs:
         run: |
           for f in database/migrations/*.sql; do
             echo "Applying $f"
-            psql -h localhost -U postgres -d cross_media_recommendation -f "$f"
+            psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d cross_media_recommendation -f "$f"
           done
 
       - name: Load seed data
-        run: psql -h localhost -U postgres -d cross_media_recommendation -f database/seed/seed_initial_tags.sql
+        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d cross_media_recommendation -f database/seed/seed_initial_tags.sql
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -104,9 +104,9 @@ jobs:
         run: npm run test:profile
 
       - name: Run media query performance baseline
-          working-directory: database/scripts
-          run: npm run test:performance
-          
+        working-directory: database/scripts
+        run: npm run test:performance
+
       - name: Run TMDb fetch/retry tests
         working-directory: database/scripts
         run: npm run test:fetch
