@@ -2,6 +2,19 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { mediaApi } from "../services/mediaApi";
+import "./Media.css";
+
+function formatMediaType(type) {
+  const labels = {
+    movie: "Movie",
+    book: "Book",
+    music: "Music",
+    tv_series: "TV",
+    podcast: "Podcast",
+  };
+
+  return labels[type] || type;
+}
 
 function MediaCatalog() {
   const [media, setMedia] = useState([]);
@@ -20,11 +33,18 @@ function MediaCatalog() {
         const results = await mediaApi.listMedia({
           mediaType: mediaType || undefined,
         });
-        if (active) setMedia(results);
+
+        if (active) {
+          setMedia(results);
+        }
       } catch (err) {
-        if (active) setError(err.message);
+        if (active) {
+          setError(err.message);
+        }
       } finally {
-        if (active) setLoading(false);
+        if (active) {
+          setLoading(false);
+        }
       }
     }
 
@@ -36,38 +56,83 @@ function MediaCatalog() {
   }, [mediaType]);
 
   return (
-    <div>
-      <h1>Media Catalog</h1>
+    <main className="media-page">
+      <div className="media-container">
+        <header className="media-header">
+          <p className="media-eyebrow">Browse your collection</p>
+          <h1>Media Catalog</h1>
+          <p>
+            Explore movies, books, music, television, and podcasts
+            stored across the recommendation system.
+          </p>
+        </header>
 
-      <label>
-        Media type:{" "}
-        <select
-          value={mediaType}
-          onChange={(e) => setMediaType(e.target.value)}
-        >
-          <option value="">All</option>
-          <option value="movie">Movie</option>
-          <option value="book">Book</option>
-        </select>
-      </label>
+        <section className="media-toolbar">
+          <div className="media-filter">
+            <label htmlFor="media-type">Media type</label>
 
-      {loading && <p>Loading media...</p>}
-      {error && <p>Error: {error}</p>}
+            <select
+              id="media-type"
+              value={mediaType}
+              onChange={(e) => setMediaType(e.target.value)}
+            >
+              <option value="">All media</option>
+              <option value="movie">Movies</option>
+              <option value="book">Books</option>
+              <option value="music">Music</option>
+              <option value="tv_series">TV</option>
+              <option value="podcast">Podcasts</option>
+            </select>
+          </div>
 
-      {!loading && !error && media.length === 0 && (
-        <p>No media found.</p>
-      )}
+          {!loading && !error && (
+            <p className="media-count">
+              {media.length} {media.length === 1 ? "item" : "items"}
+            </p>
+          )}
+        </section>
 
-      <ul>
-        {media.map((item) => (
-          <li key={item.id}>
-            <Link to={`/media/${item.id}`}>
-              {item.title} ({item.media_type})
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
+        {loading && (
+          <div className="media-status">
+            Loading media...
+          </div>
+        )}
+
+        {error && (
+          <div className="media-status error">
+            Error: {error}
+          </div>
+        )}
+
+        {!loading && !error && media.length === 0 && (
+          <div className="media-status">
+            No media found for this category.
+          </div>
+        )}
+
+        {!loading && !error && media.length > 0 && (
+          <section className="media-grid">
+            {media.map((item) => (
+              <Link
+                className="media-card"
+                key={item.id}
+                to={`/media/${item.id}`}
+              >
+                <span className="media-type-badge">
+                  {formatMediaType(item.media_type)}
+                </span>
+
+                <h2>{item.title}</h2>
+
+                <span className="media-card-action">
+                  View details →
+                </span>
+              </Link>
+            ))}
+          </section>
+        )}
+      </div>
+    </main>
   );
 }
 

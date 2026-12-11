@@ -4,6 +4,7 @@ import "./AppHeader.css";
 const NAV_ITEMS = [
   { label: "Dashboard", to: "/dashboard" },
   { label: "Discover", to: "/discover" },
+  { label: "Media Catalog", to: "/media" },
   { label: "Friends", to: "/friends" },
   { label: "Suggestions", to: "/suggestions" },
   { label: "Activity", to: "/activity-feed" },
