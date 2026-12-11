@@ -28,14 +28,14 @@ pip install -r requirements.txt
 Start the FastAPI development server:
 
 ```bash
-uvicorn app.main:app --reload
+uvicorn app.main:app --reload --port 8001
 ```
 
-The server runs on `http://127.0.0.1:8000`
+The server runs on `http://127.0.0.1:8001`
 
 ### Interactive API Documentation
 
-Visit `http://127.0.0.1:8000/docs` to explore and test endpoints with Swagger UI.
+Visit `http://127.0.0.1:8001/docs` to explore and test endpoints with Swagger UI.
 
 ## Endpoints
 
@@ -146,13 +146,14 @@ ai-backend/
 
 ```bash
 # Check server health
-curl http://127.0.0.1:8000/health
+curl http://127.0.0.1:8001/health
 
 # Generate dummy data
-curl http://127.0.0.1:8000/generate
+curl http://127.0.0.1:8001/generate
 
-# Get recommendations for user 1
-curl http://127.0.0.1:8000/recommend/1?top_n=5
+# Get recommendations for user 1 (requires authentication)
+curl -H "Authorization: Bearer YOUR_TOKEN" \
+  "http://127.0.0.1:8001/recommend/1?top_n=5"
 ```
 
 ## Sprint 2: Public Data Collection Pipeline
@@ -327,4 +328,4 @@ Environment variables:
 - AI_CORS_ORIGINS: comma-separated frontend origins (default http://localhost:5173).
 - TEST_DATABASE_URL: used only by the database tests. Without it those tests are skipped. CI provides a PostgreSQL service.
 
-The frontend page is at /ai-recommendations in frontend/. It reads the login token from localStorage and calls the backend at VITE_AI_API_URL (default http://localhost:8000).
+The frontend page is at /ai-recommendations in frontend/. It reads the login token from localStorage and calls the backend at VITE_AI_API_URL (default http://localhost:8001).

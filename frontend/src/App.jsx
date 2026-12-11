@@ -131,7 +131,7 @@ function App() {
       <Routes>
         <Route
           path="/"
-          element={<LandingPage onLogin={handleLogin} />}
+          element={<DiscoverPage isAuthenticated={Boolean(user)} checkingSession={checkingSession} />}
         />
 
         <Route
@@ -161,7 +161,7 @@ function App() {
 
         <Route
           path="/discover"
-          element={<DiscoverPage isAuthenticated={Boolean(user)} />}
+          element={<DiscoverPage isAuthenticated={Boolean(user)} checkingSession={checkingSession} />}
         />
 
         <Route

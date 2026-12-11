@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { persistAuthToken } from "../../services/authSession";
-import "./LandingPage.css";
+import "../Signup.css";
 
 const API_BASE_URL =
   import.meta.env.VITE_API_URL || "http://localhost:3001";
@@ -108,99 +108,36 @@ export default function LandingPage({ onLogin }) {
   };
 
   return (
-    <div className="auth-landing">
-      <main className="auth-layout">
-        {/* LEFT SIDE */}
-        <section className="auth-intro">
-          <div className="auth-intro-content">
-            <h1>[ Cross Media Recommendations ]</h1>
-
-            <p className="auth-description">
-              Discover new media based on what you
-              already love — across books, music, film,
-              games, and more.
-            </p>
-
-            <ul className="auth-benefits">
-              <li>Cross-media recommendations</li>
-              <li>Tag-based discovery engine</li>
-              <li>Community forums and friend activity</li>
-              <li>Build and share personal libraries</li>
-            </ul>
-            <Link className="auth-explore-link" to="/discover">
-              Explore as a guest <span aria-hidden="true">→</span>
-            </Link>
+    <main className="signup-page">
+      <section className="signup-panel">
+        <p className="signup-eyebrow">WELCOME BACK TO CROSSMEDIA</p>
+        <h1>Log in to your account</h1>
+        <p className="signup-description">
+          Pick up where you left off and discover more of what you love.
+        </p>
+        <form onSubmit={handleSubmit}>
+          <div className="signup-field">
+            <label htmlFor="login-username">Email</label>
+            <input id="login-username" name="username" type="email"
+              autoComplete="email" value={form.username} onChange={updateForm}
+              disabled={loading} required />
           </div>
-        </section>
-
-        {/* RIGHT SIDE */}
-        <section className="auth-panel">
-          <div className="auth-form-container">
-            <div className="auth-tabs">
-              <button
-                type="button"
-                className="active"
-                disabled={loading}
-              >
-                Log In
-              </button>
-              <Link className="auth-tab-link" to="/signup">
-                Create Account
-              </Link>
-            </div>
-
-            <form onSubmit={handleSubmit}>
-              <div className="auth-field">
-                <label htmlFor="login-username">
-                  EMAIL
-                </label>
-
-                <input
-                  id="login-username"
-                  name="username"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="Email address..."
-                  value={form.username}
-                  onChange={updateForm}
-                  required
-                />
-              </div>
-
-              <div className="auth-field">
-                <label htmlFor="auth-password">
-                  PASSWORD
-                </label>
-
-                <input
-                  id="auth-password"
-                  name="password"
-                  type="password"
-                  autoComplete="current-password"
-                  placeholder="Password..."
-                  value={form.password}
-                  onChange={updateForm}
-                  required
-                />
-              </div>
-
-              <button
-                className="auth-submit"
-                type="submit"
-                disabled={loading}
-              >
-                {loading ? "Logging in..." : "Log In"}
-              </button>
-
-              {message && (
-                <p className="auth-message" role="status">
-                  {message}
-                </p>
-              )}
-            </form>
+          <div className="signup-field">
+            <label htmlFor="auth-password">Password</label>
+            <input id="auth-password" name="password" type="password"
+              autoComplete="current-password" value={form.password} onChange={updateForm}
+              disabled={loading} required />
           </div>
-        </section>
-      </main>
-    </div>
+          <button type="submit" disabled={loading}>
+            {loading ? "Logging in..." : "Log In"}
+          </button>
+        </form>
+        {message && <p className="signup-message" role="status">{message}</p>}
+        <p className="signup-login-prompt">
+          Don't have an account? <Link to="/signup">Sign up</Link>
+        </p>
+        <Link className="signup-back-link" to="/discover">← Back to Discover</Link>
+      </section>
+    </main>
   );
 }

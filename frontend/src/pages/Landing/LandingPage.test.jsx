@@ -21,7 +21,9 @@ describe("LandingPage", () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByLabelText("EMAIL")).toHaveValue("demo@example.com");
+    expect(screen.getByRole("link", { name: "Sign up" })).toHaveAttribute("href", "/signup");
+    expect(screen.getByRole("link", { name: /Back to Discover/ })).toHaveAttribute("href", "/discover");
+    expect(screen.getByLabelText("Email")).toHaveValue("demo@example.com");
     expect(
       screen.getByText("Your account is ready. Log in to continue.")
     ).toBeInTheDocument();

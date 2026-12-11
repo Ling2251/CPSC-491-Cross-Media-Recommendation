@@ -28,7 +28,16 @@ def test_recommend_returns_requested_number_with_expected_fields(auth_headers):
     assert body["user_id"] == 1
     assert len(body["recommendations"]) == 3
     for item in body["recommendations"]:
-        assert set(item) == {"media_id", "title", "score", "reason"}
+        assert set(item) == {
+            "media_id",
+            "title",
+            "score",
+            "reason",
+            "media_type",
+            "description",
+            "cover_image_url",
+            "release_date",
+        }
 
 def test_recommend_defaults_to_five_results(auth_headers):
     response = client.get("/recommend/1", headers=auth_headers(1))

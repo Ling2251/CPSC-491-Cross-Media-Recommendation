@@ -29,6 +29,64 @@
   box-shadow: 0 0 0 46px rgb(255 148 89 / 3%), 0 0 0 92px rgb(255 148 89 / 2%);
 }
 
+.discover-topbar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.discover-auth-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.discover-auth-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.discover-header-login {
+  color: #f6f1ed;
+}
+
+.discover-header-login:hover {
+  background: rgb(255 255 255 / 8%);
+}
+
+.discover-header-signup {
+  color: #201610;
+  background: #f28a58;
+}
+
+.discover-header-signup:hover {
+  background: #ffab80;
+}
+
+.discover-auth-actions a:focus-visible {
+  outline: 3px solid #ffb28e;
+  outline-offset: 3px;
+}
+
+/* Preserve the original hero position with the taller account controls. */
+.discover-topbar + .discover-hero {
+  margin-top: 56px;
+}
+
 .discover-brand {
   display: flex;
   align-items: center;
@@ -412,7 +470,11 @@
     margin-top: 66px;
   }
 
-  .discover-hero h1 {
+  .discover-topbar + .discover-hero {
+    margin-top: 50px;
+  }
+
+  .discover-header h1 {
     font-size: 43px;
   }
 

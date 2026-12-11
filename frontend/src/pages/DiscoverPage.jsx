@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "./DiscoverPage.css";
 
 const CATEGORIES = ["All", "Movies", "Books", "Music", "TV", "Podcasts"];
@@ -81,7 +81,7 @@ function readFavorites() {
   }
 }
 
-function DiscoverPage({ isAuthenticated }) {
+function DiscoverPage({ isAuthenticated, checkingSession = false }) {
   const navigate = useNavigate();
   const [activeCategory, setActiveCategory] = useState("All");
   const [favorites, setFavorites] = useState(readFavorites);
@@ -111,9 +111,17 @@ function DiscoverPage({ isAuthenticated }) {
     <main className="discover-page">
       <header className="discover-header">
         {!isAuthenticated && (
-          <div className="discover-brand">
-            <span className="discover-brand-mark" aria-hidden="true">✦</span>
-            <span>CrossMedia</span>
+          <div className="discover-topbar">
+            <div className="discover-brand">
+              <span className="discover-brand-mark" aria-hidden="true">✦</span>
+              <span>CrossMedia</span>
+            </div>
+            {!checkingSession && (
+              <nav className="discover-auth-actions" aria-label="Account navigation">
+                <Link className="discover-header-login" to="/login">Log In</Link>
+                <Link className="discover-header-signup" to="/signup">Sign Up</Link>
+              </nav>
+            )}
           </div>
         )}
         <div className="discover-hero">
