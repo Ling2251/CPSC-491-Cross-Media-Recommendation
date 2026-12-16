@@ -1,7 +1,7 @@
 import { readAuthToken } from "./authSession";
 
 export const AI_API_URL =
-  import.meta.env.VITE_AI_API_URL || "http://localhost:8001";
+  import.meta.env.VITE_AI_API_URL || "http://localhost:8000";
 
 export function getStoredToken() {
   return readAuthToken();
