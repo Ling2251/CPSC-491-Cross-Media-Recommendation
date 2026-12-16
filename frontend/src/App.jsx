@@ -14,6 +14,7 @@ import ActivityFeedPage from "./pages/ActivityFeed/ActivityFeedPage";
 import MediaForumPage from "./pages/MediaForum/MediaForumPage";
 import DiscoverPage from "./pages/DiscoverPage";
 import AiRecommendationsPage from "./pages/AiRecommendations/AiRecommendationsPage";
+import Profile from "./pages/Profile";
 import AppHeader from "./components/AppHeader";
 import {
   clearAuthSession,
@@ -126,7 +127,7 @@ function App() {
   return (
     <>
       {(user || location.pathname === "/ai-recommendations") && !checkingSession && (
-        <AppHeader onLogout={handleLogout} />
+        <AppHeader onLogout={handleLogout} showProfile={accountState === "ACTIVE"} />
       )}
       <Routes>
         <Route
@@ -167,6 +168,14 @@ function App() {
         <Route
           path="/ai-recommendations"
           element={<AiRecommendationsPage />}
+        />
+
+        <Route
+          path="/profile"
+          element={checkingSession ? <p>Restoring your session...</p> : !user ?
+            <Navigate to="/login" replace /> : accountState !== "ACTIVE" ?
+            <Navigate to="/dashboard" replace /> :
+            <Profile key={user.id} onLogout={handleLogout} />}
         />
 
         <Route path="/signup" element={<Signup />} />

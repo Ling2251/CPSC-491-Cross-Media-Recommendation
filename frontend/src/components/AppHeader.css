@@ -1,4 +1,4 @@
-﻿.auth-navbar {
+.auth-navbar {
   position: relative;
   z-index: 20;
   min-height: 59px;
@@ -22,11 +22,16 @@
 .auth-nav {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: flex-end;
   gap: 24px;
 }
 
 .auth-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  line-height: 1.5;
   color: #c9c0b5;
   font-size: 16px;
   transition: color 0.2s;
@@ -37,25 +42,29 @@
   color: #f08a5c;
 }
 
-.auth-nav .auth-dashboard-link {
+.auth-nav a[aria-current="page"] {
   color: #f08a5c;
   font-weight: 700;
 }
 
 .auth-logout {
-  padding: 6px 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0;
   color: #f08a5c;
   background: transparent;
-  border: 1px solid #2c211c;
-  border-radius: 20px;
+  border: 0;
   cursor: pointer;
   font: inherit;
-  font-size: 14px;
+  font-size: 16px;
+  line-height: 1.5;
+  transition: color 0.2s;
 }
 
 .auth-logout:hover {
-  background: #2c211c;
-  border-color: #e8794a;
+  color: #ffb28e;
 }
 
 .auth-navbar a:focus-visible {
@@ -88,5 +97,4 @@
     font-size: 14px;
   }
 }
-
 
