@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, waitFor, within, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 
@@ -77,6 +77,112 @@ describe("AiRecommendationsPage", () => {
     expect(within(results).getByText("Dark Drama")).toBeInTheDocument();
     expect(within(results).getByText("matches your genres (Drama)")).toBeInTheDocument();
     expect(screen.getByRole("checkbox", { name: "Drama" })).toBeChecked();
+  });
+  it("displays recommendation metadata when available", async () => {
+    localStorage.setItem("token", tokenFor({ userId: 7 }));
+
+    fetch.mockImplementation((url) => {
+      if (url.endsWith("/preferences/7")) {
+        return Promise.resolve(jsonResponse(200, SAVED));
+      }
+
+      return Promise.resolve(jsonResponse(200, {
+        user_id: 7,
+        recommendations: [
+          {
+            media_id: 1,
+            title: "Dark Drama",
+            media_type: "movie",
+            description: "An example movie description.",
+            cover_image_url: "https://example.com/cover.jpg",
+            release_date: "2024-06-15",
+            score: 2,
+            reason: "matches your genres (Drama)",
+          },
+        ],
+      }));
+    });
+
+    renderPage();
+
+    expect(await screen.findByText("Dark Drama"))
+      .toBeInTheDocument();
+
+    expect(screen.getByText("Movie · 2024"))
+      .toBeInTheDocument();
+
+    expect(screen.getByText("An example movie description."))
+      .toBeInTheDocument();
+
+    expect(screen.getByRole("img", {
+      name: "Cover for Dark Drama",
+    })).toHaveAttribute(
+      "src",
+      "https://example.com/cover.jpg"
+    );
+
+    expect(screen.getByText("Match score: 2"))
+      .toBeInTheDocument();
+  });
+
+  it("shows fallbacks when recommendation metadata is missing", async () => {
+    localStorage.setItem("token", tokenFor({ userId: 7 }));
+
+    fetch.mockImplementation((url) => {
+      if (url.endsWith("/preferences/7")) {
+        return Promise.resolve(jsonResponse(200, SAVED));
+      }
+
+      return Promise.resolve(
+        jsonResponse(200, RECOMMENDATIONS)
+      );
+    });
+
+    renderPage();
+
+    expect(await screen.findByText("Dark Drama"))
+      .toBeInTheDocument();
+
+    expect(screen.getByText("Cover unavailable"))
+      .toBeInTheDocument();
+
+    expect(screen.getByText("No description available."))
+      .toBeInTheDocument();
+  });
+
+  it("shows a fallback when a cover image fails to load", async () => {
+    localStorage.setItem("token", tokenFor({ userId: 7 }));
+
+    fetch.mockImplementation((url) => {
+      if (url.endsWith("/preferences/7")) {
+        return Promise.resolve(jsonResponse(200, SAVED));
+      }
+
+      return Promise.resolve(jsonResponse(200, {
+        user_id: 7,
+        recommendations: [
+          {
+            ...RECOMMENDATIONS.recommendations[0],
+            cover_image_url: "https://example.com/broken.jpg",
+          },
+        ],
+      }));
+    });
+
+    renderPage();
+
+    const image = await screen.findByRole("img", {
+      name: "Cover for Dark Drama",
+    });
+
+    fireEvent.error(image);
+
+    expect(screen.getByText("Cover unavailable"))
+      .toBeInTheDocument();
+
+    expect(screen.queryByRole("img", {
+      name: "Cover for Dark Drama",
+    })).not.toBeInTheDocument();
   });
 
   it("disables preference editing while saved preferences are loading", async () => {

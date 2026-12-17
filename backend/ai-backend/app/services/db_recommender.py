@@ -18,6 +18,12 @@ def rank_candidates(
 
     scored = []
     for candidate in candidates:
+        if (
+            candidate.average_rating is not None
+            and candidate.average_rating < preferences.rating_threshold
+        ):
+            continue
+
         candidate_genres = {
             genre.strip().casefold()
             for genre in candidate.genres
@@ -38,6 +44,11 @@ def rank_candidates(
             title=candidate.title,
             score=round(score, 2),
             reason=f"matches your genres ({', '.join(matched)})",
+            media_type=candidate.media_type,
+            description=candidate.description,
+            cover_image_url=candidate.cover_image_url,
+            release_date=candidate.release_date,
+            average_rating=candidate.average_rating,
         )
         for candidate, score, matched in scored[:top_n]
     ]

@@ -13,7 +13,7 @@ def test_preference_input_validation():
         content_types=["movie", "tv_series"]
     )
     assert len(prefs.favorite_genres) == 2
-    assert prefs.rating_threshold == 5.0
+    assert prefs.rating_threshold == 0.0
     assert prefs.discovery_interest is True
 
 def test_preference_input_min_genres():
@@ -120,15 +120,15 @@ def test_preference_summary():
     prefs = PreferenceInput(
         favorite_genres=["Comedy"],
         preferred_languages=["English", "Spanish"],
-        rating_threshold=6.5
+        rating_threshold=3.5
     )
 
     summary = flow.get_onboarding_summary(prefs)
     assert summary["favorite_genres"] == ["Comedy"]
     assert len(summary["preferred_languages"]) == 2
-    assert summary["rating_threshold"] == 6.5
+    assert summary["rating_threshold"] == 3.5
 
-@pytest.mark.parametrize("threshold", [0.0, 10.0])
+@pytest.mark.parametrize("threshold", [0.0, 5.0])
 def test_rating_threshold_accepts_bounds(threshold):
     prefs = PreferenceInput(
         favorite_genres=["Drama"],
@@ -137,7 +137,7 @@ def test_rating_threshold_accepts_bounds(threshold):
     )
     assert prefs.rating_threshold == threshold
 
-@pytest.mark.parametrize("threshold", [-0.1, 10.1])
+@pytest.mark.parametrize("threshold", [-0.1, 5.1])
 def test_rating_threshold_rejects_outside_bounds(threshold):
     with pytest.raises(ValueError):
         PreferenceInput(

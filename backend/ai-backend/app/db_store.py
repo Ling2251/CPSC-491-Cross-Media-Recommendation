@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from datetime import date
 from typing import List, Optional
 
 import psycopg
@@ -13,6 +14,10 @@ class CandidateMedia:
     title: str
     media_type: str
     genres: List[str]
+    description: Optional[str] = None
+    cover_image_url: Optional[str] = None
+    release_date: Optional[date] = None
+    average_rating: Optional[float] = None
 
 
 def user_exists(conn: psycopg.Connection, user_id: int) -> bool:
@@ -77,11 +82,21 @@ def candidate_media(
     rows = conn.execute(
         """
         SELECT m.id, m.title, m.media_type,
-               COALESCE(
-                   array_agg(DISTINCT t.name)
-                       FILTER (WHERE t.category = 'genre' AND mt.status = 'approved'),
-                   '{}'
-               ) AS genres
+              COALESCE(
+                  array_agg(DISTINCT t.name)
+                      FILTER (WHERE t.category = 'genre' AND mt.status = 'approved'),
+                  '{}'
+              ) AS genres,
+              m.description,
+              m.cover_image_url,
+              m.release_date,
+              (
+                  SELECT AVG(r.rating)
+                  FROM user_media_interactions r
+                  WHERE r.media_id = m.id
+                    AND r.interaction_type = 'rated'
+                    AND r.rating BETWEEN 1 AND 5
+              ) AS average_rating
         FROM media m
         LEFT JOIN media_tags mt ON mt.media_id = m.id
         LEFT JOIN tag_taxonomy t ON t.id = mt.tag_id
@@ -92,9 +107,21 @@ def candidate_media(
                 AND i.media_id = m.id
                 AND i.interaction_type IN ('rated', 'consumed')
           )
-        GROUP BY m.id, m.title, m.media_type
+        GROUP BY m.id, m.title, m.media_type, m.description, m.cover_image_url, m.release_date
         ORDER BY m.id
         """,
         (content_types, user_id),
     ).fetchall()
-    return [CandidateMedia(media_id=r[0], title=r[1], media_type=r[2], genres=list(r[3])) for r in rows]
+    return [
+        CandidateMedia(
+          media_id=r[0],
+          title=r[1],
+          media_type=r[2],
+          genres=list(r[3]),
+          description=r[4],
+          cover_image_url=r[5],
+          release_date=r[6],
+          average_rating=float(r[7]) if r[7] is not None else None,
+        )
+        for r in rows
+    ]
