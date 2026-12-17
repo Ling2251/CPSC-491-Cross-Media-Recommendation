@@ -42,7 +42,7 @@ def get_preferences(conn: psycopg.Connection, user_id: int) -> Optional[Preferen
             favorite_genres=list(genres),
             preferred_languages=list(languages),
             content_types=list(content_types),
-            rating_threshold=float(threshold),
+            rating_threshold=min(5, max(0, int(float(threshold) + 0.5))),
             discovery_interest=bool(discovery),
         )
     except ValidationError:

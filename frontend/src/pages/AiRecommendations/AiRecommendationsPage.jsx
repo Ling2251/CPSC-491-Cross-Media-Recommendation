@@ -131,13 +131,7 @@ function AiRecommendationsPage() {
         const saved = await aiRecommendationApi.getPreferences(userId, token);
         if (cancelled) return;
 
-        setPreferences({
-          ...saved,
-          rating_threshold: Math.min(
-            5,
-            Math.max(0, Math.round(saved.rating_threshold))
-          ),
-        });
+        setPreferences(saved);
 
         setHasSavedPreferences(true);
         await loadRecommendations();
