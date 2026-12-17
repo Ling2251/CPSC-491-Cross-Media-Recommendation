@@ -120,24 +120,26 @@ def test_preference_summary():
     prefs = PreferenceInput(
         favorite_genres=["Comedy"],
         preferred_languages=["English", "Spanish"],
-        rating_threshold=3.5
+        rating_threshold=3
     )
 
     summary = flow.get_onboarding_summary(prefs)
     assert summary["favorite_genres"] == ["Comedy"]
     assert len(summary["preferred_languages"]) == 2
-    assert summary["rating_threshold"] == 3.5
+    assert summary["rating_threshold"] == 3
 
-@pytest.mark.parametrize("threshold", [0.0, 5.0])
+@pytest.mark.parametrize("threshold", [0, 5])
 def test_rating_threshold_accepts_bounds(threshold):
     prefs = PreferenceInput(
         favorite_genres=["Drama"],
         preferred_languages=["English"],
         rating_threshold=threshold,
     )
+
     assert prefs.rating_threshold == threshold
 
-@pytest.mark.parametrize("threshold", [-0.1, 5.1])
+
+@pytest.mark.parametrize("threshold", [-0.1, 5.1, 3.5, -1, 6])
 def test_rating_threshold_rejects_outside_bounds(threshold):
     with pytest.raises(ValueError):
         PreferenceInput(
@@ -160,15 +162,28 @@ def test_preferred_languages_empty_rejected():
     with pytest.raises(ValueError):
         PreferenceInput(favorite_genres=["Drama"], preferred_languages=[])
 
-def test_preferred_languages_max_five_accepted():
-    languages = ["English", "Spanish", "French", "German", "Japanese"]
-    prefs = PreferenceInput(favorite_genres=["Drama"], preferred_languages=languages)
-    assert len(prefs.preferred_languages) == 5
+def test_preferred_languages_max_six_accepted():
+    prefs = PreferenceInput(
+        favorite_genres=["Drama"],
+        preferred_languages=[
+            "English", "French", "German",
+            "Japanese", "Korean", "Spanish"
+        ],
+    )
 
-def test_preferred_languages_over_five_rejected():
-    languages = ["English", "Spanish", "French", "German", "Japanese", "Korean"]
+    assert len(prefs.preferred_languages) == 6
+
+
+def test_preferred_languages_over_six_rejected():
     with pytest.raises(ValueError):
-        PreferenceInput(favorite_genres=["Drama"], preferred_languages=languages)
+        PreferenceInput(
+            favorite_genres=["Drama"],
+            preferred_languages=[
+                "English", "French", "German",
+                "Japanese", "Korean", "Spanish",
+                "Italian"
+            ],
+        )
 
 def test_onboarding_repeated_completion_overwrites_preferences():
     manager = PreferenceManager()
