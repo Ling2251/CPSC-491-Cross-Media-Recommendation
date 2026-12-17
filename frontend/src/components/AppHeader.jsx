@@ -1,4 +1,4 @@
-import { Link, NavLink } from "react-router-dom";
+import { Link } from "react-router-dom";
 import "./AppHeader.css";
 
 const NAV_ITEMS = [
@@ -11,7 +11,7 @@ const NAV_ITEMS = [
   { label: "AI Recommendations", to: "/ai-recommendations" },
 ];
 
-export default function AppHeader({ onLogout, showProfile = false }) {
+export default function AppHeader({ onLogout }) {
   return (
     <header className="auth-navbar">
       <Link className="auth-logo" to="/dashboard">
@@ -20,15 +20,14 @@ export default function AppHeader({ onLogout, showProfile = false }) {
 
       <nav className="auth-nav" aria-label="Main navigation">
         {NAV_ITEMS.map((item) => (
-          <NavLink
-            end={item.to !== "/media"}
+          <Link
+            className={item.to === "/dashboard" ? "auth-dashboard-link" : ""}
             key={item.label}
             to={item.to}
           >
             {item.label}
-          </NavLink>
+          </Link>
         ))}
-        {showProfile && <NavLink to="/profile" className="auth-profile-link">My Profile</NavLink>}
         <button className="auth-logout" onClick={onLogout} type="button">
           Log Out
         </button>

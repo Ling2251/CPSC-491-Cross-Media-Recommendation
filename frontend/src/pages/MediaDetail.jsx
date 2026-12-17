@@ -1,4 +1,3 @@
-import { readAuthToken } from "../services/authSession";
 
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -29,7 +28,7 @@ function MediaInteractions({ media }) {
   const [error, setError] = useState("");
 
   const isAuthenticated = Boolean(
-    readAuthToken()
+    localStorage.getItem("token")
   );
 
   async function runAction(action) {

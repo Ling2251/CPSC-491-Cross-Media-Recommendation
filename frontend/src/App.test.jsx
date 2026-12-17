@@ -449,23 +449,4 @@ describe("App Authentication and Session Restoration", () => {
       ).toHaveTextContent("/");
     });
   });
-  it("redirects signed-out profile visitors to login", async () => {
-    renderApp("/profile");
-    expect(await screen.findByText("Landing Page")).toBeInTheDocument();
-    expect(screen.getByTestId("location")).toHaveTextContent("/login");
-    expect(screen.queryByRole("link", { name: "My Profile" })).not.toBeInTheDocument();
-  });
-
-  it("opens the profile for an authenticated account", async () => {
-    localStorage.setItem("token", "valid-token");
-    fetch.mockImplementation(async url => ({ ok: true, status: 200, json: async () => url.endsWith("/ratings") ? { ratings: [] } : { user: mockUser } }));
-    renderApp();
-    fireEvent.click(await screen.findByRole("link", { name: "My Profile" }));
-    expect(await screen.findByRole("heading", { name: "My Profile" })).toBeInTheDocument();
-    expect(await screen.findByText("demoa@example.com")).toBeInTheDocument();
-    expect(await screen.findByText("No ratings yet")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "My Profile" })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByRole("link", { name: "Dashboard" })).not.toHaveAttribute("aria-current");
-  });
-
 });

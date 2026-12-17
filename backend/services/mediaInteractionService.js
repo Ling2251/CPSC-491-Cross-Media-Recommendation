@@ -155,55 +155,6 @@ async function saveMediaInteraction(
   }
 }
 
-// Positive movie ratings are the profile's read-only liked collection.
-async function listLikedMovies(userId) {
-  validateId(userId, "user ID");
-  const result = await pool.query(`
-    SELECT m.id, m.title, m.cover_image_url, m.release_date, umi.rating
-    FROM user_media_interactions umi
-    JOIN media m ON m.id = umi.media_id
-    WHERE umi.user_id = $1
-      AND umi.interaction_type = 'rated'
-      AND umi.rating IN (4, 5)
-      AND m.media_type = 'movie'
-    ORDER BY umi.rating DESC, m.title ASC, m.id ASC
-  `, [userId]);
-  return result.rows;
-}
-
-// All positively rated media, scoped to the authenticated account.
-async function listFavorites(userId) {
-  validateId(userId, "user ID");
-  const result = await pool.query(`
-    SELECT m.id, m.title, m.media_type, m.cover_image_url, m.release_date, umi.rating
-    FROM user_media_interactions umi
-    JOIN media m ON m.id = umi.media_id
-    WHERE umi.user_id = $1
-      AND umi.interaction_type = 'rated'
-      AND umi.rating IN (4, 5)
-    ORDER BY umi.rating DESC, m.title ASC, m.id ASC
-  `, [userId]);
-  return result.rows;
-}
-
-// All rated media, scoped to the authenticated account.
-async function listRatings(userId) {
-  validateId(userId, "user ID");
-  const result = await pool.query(`
-    SELECT m.id, m.title, m.media_type, m.cover_image_url, m.release_date, umi.rating
-    FROM user_media_interactions umi
-    JOIN media m ON m.id = umi.media_id
-    WHERE umi.user_id = $1
-      AND umi.interaction_type = 'rated'
-      AND umi.rating BETWEEN 1 AND 5
-    ORDER BY umi.rating DESC, m.title ASC, m.id ASC
-  `, [userId]);
-  return result.rows;
-}
-
 module.exports = {
-  listRatings,
-  listFavorites,
-  listLikedMovies,
   saveMediaInteraction,
 };
