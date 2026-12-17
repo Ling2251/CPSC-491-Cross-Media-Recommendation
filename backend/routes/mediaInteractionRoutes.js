@@ -87,6 +87,39 @@ function handleError(res, error) {
   });
 }
 
+// GET /api/media-interactions/liked-movies (current account only)
+router.get("/liked-movies", async (req, res) => {
+  try {
+    const movies = await mediaInteractionService.listLikedMovies(req.mediaUserId);
+    return res.json({ success: true, movies });
+  } catch (error) {
+    console.error("Liked movies retrieval failed:", error);
+    return res.status(500).json({ success: false, message: "Could not retrieve liked movies" });
+  }
+});
+
+// GET /api/media-interactions/favorites (current account only)
+router.get("/favorites", async (req, res) => {
+  try {
+    const favorites = await mediaInteractionService.listFavorites(req.mediaUserId);
+    return res.json({ success: true, favorites });
+  } catch (error) {
+    console.error("Favorites retrieval failed:", error);
+    return res.status(500).json({ success: false, message: "Could not retrieve favorites" });
+  }
+});
+
+// GET /api/media-interactions/ratings (current account only)
+router.get("/ratings", async (req, res) => {
+  try {
+    const ratings = await mediaInteractionService.listRatings(req.mediaUserId);
+    return res.json({ success: true, ratings });
+  } catch (error) {
+    console.error("Ratings retrieval failed:", error);
+    return res.status(500).json({ success: false, message: "Could not retrieve ratings" });
+  }
+});
+
 // POST /api/media-interactions/rating
 // Body: { "mediaId": 1, "rating": 5 }
 router.post("/rating", async (req, res) => {
