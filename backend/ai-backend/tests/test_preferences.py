@@ -162,15 +162,28 @@ def test_preferred_languages_empty_rejected():
     with pytest.raises(ValueError):
         PreferenceInput(favorite_genres=["Drama"], preferred_languages=[])
 
-def test_preferred_languages_max_five_accepted():
-    languages = ["English", "Spanish", "French", "German", "Japanese"]
-    prefs = PreferenceInput(favorite_genres=["Drama"], preferred_languages=languages)
-    assert len(prefs.preferred_languages) == 5
+def test_preferred_languages_max_six_accepted():
+    prefs = PreferenceInput(
+        favorite_genres=["Drama"],
+        preferred_languages=[
+            "English", "French", "German",
+            "Japanese", "Korean", "Spanish"
+        ],
+    )
 
-def test_preferred_languages_over_five_rejected():
-    languages = ["English", "Spanish", "French", "German", "Japanese", "Korean"]
+    assert len(prefs.preferred_languages) == 6
+
+
+def test_preferred_languages_over_six_rejected():
     with pytest.raises(ValueError):
-        PreferenceInput(favorite_genres=["Drama"], preferred_languages=languages)
+        PreferenceInput(
+            favorite_genres=["Drama"],
+            preferred_languages=[
+                "English", "French", "German",
+                "Japanese", "Korean", "Spanish",
+                "Italian"
+            ],
+        )
 
 def test_onboarding_repeated_completion_overwrites_preferences():
     manager = PreferenceManager()

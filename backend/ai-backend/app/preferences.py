@@ -4,7 +4,7 @@ from pydantic import BaseModel, Field
 class PreferenceInput(BaseModel):
     """User preference input schema for onboarding."""
     favorite_genres: List[str] = Field(..., min_length=1, max_length=10)
-    preferred_languages: List[str] = Field(..., min_length=1, max_length=5)
+    preferred_languages: List[str] = Field(..., min_length=1, max_length=6)
     content_types: List[Literal["movie", "tv_series", "book", "podcast"]] = Field(default=["movie", "tv_series"], description="Preferred media types")
     rating_threshold: int = Field(default=0, ge=0, le=5, description="Minimum community rating out of 5")
     discovery_interest: bool = Field(default=True, description="Open to discovering new content")
