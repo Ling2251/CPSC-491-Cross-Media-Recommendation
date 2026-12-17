@@ -37,6 +37,7 @@ def test_recommend_returns_requested_number_with_expected_fields(auth_headers):
             "description",
             "cover_image_url",
             "release_date",
+            "average_rating",
         }
 
 def test_recommend_defaults_to_five_results(auth_headers):

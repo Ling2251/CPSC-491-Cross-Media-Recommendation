@@ -17,6 +17,7 @@ class CandidateMedia:
     description: Optional[str] = None
     cover_image_url: Optional[str] = None
     release_date: Optional[date] = None
+    average_rating: Optional[float] = None
 
 
 def user_exists(conn: psycopg.Connection, user_id: int) -> bool:
@@ -88,7 +89,14 @@ def candidate_media(
               ) AS genres,
               m.description,
               m.cover_image_url,
-              m.release_date
+              m.release_date,
+              (
+                  SELECT AVG(r.rating)
+                  FROM user_media_interactions r
+                  WHERE r.media_id = m.id
+                    AND r.interaction_type = 'rated'
+                    AND r.rating BETWEEN 1 AND 5
+              ) AS average_rating
         FROM media m
         LEFT JOIN media_tags mt ON mt.media_id = m.id
         LEFT JOIN tag_taxonomy t ON t.id = mt.tag_id
@@ -112,7 +120,8 @@ def candidate_media(
           genres=list(r[3]),
           description=r[4],
           cover_image_url=r[5],
-          release_date=r[6]
+          release_date=r[6],
+          average_rating=float(r[7]) if r[7] is not None else None,
         )
         for r in rows
     ]

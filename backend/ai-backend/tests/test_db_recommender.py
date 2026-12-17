@@ -208,3 +208,49 @@ def test_recommendation_handles_missing_metadata():
     assert recommendation.cover_image_url is None
     assert recommendation.release_date is None
     assert recommendation.score == 2.0
+
+
+def test_minimum_rating_excludes_low_rated_media():
+    candidates = [
+        CandidateMedia(1, "High Rated Movie", "movie",
+                      ["Drama"], average_rating=4.5),
+        CandidateMedia(2, "Low Rated Movie", "movie",
+                      ["Drama"], average_rating=3.5),
+    ]
+
+    preferences = _preferences(["Drama"])
+    preferences.rating_threshold = 4.0
+
+    results = rank_candidates(candidates, preferences, top_n=5)
+
+    assert [r.media_id for r in results] == [1]
+    assert results[0].average_rating == 4.5
+
+def test_rating_equal_to_threshold_is_included():
+  candidates = [
+      CandidateMedia(1, "Drama Movie", "movie",
+                    ["Drama"], average_rating=4.0),
+  ]
+
+  preferences = _preferences(["Drama"])
+  preferences.rating_threshold = 4.0
+
+  results = rank_candidates(candidates, preferences, top_n=5)
+
+  assert len(results) == 1
+  assert results[0].average_rating == 4.0
+
+
+def test_unrated_media_remains_eligible():
+  candidates = [
+      CandidateMedia(1, "Unrated Movie", "movie",
+                    ["Drama"], average_rating=None),
+  ]
+
+  preferences = _preferences(["Drama"])
+  preferences.rating_threshold = 4.0
+
+  results = rank_candidates(candidates, preferences, top_n=5)
+
+  assert len(results) == 1
+  assert results[0].average_rating is None

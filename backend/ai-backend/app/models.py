@@ -50,6 +50,7 @@ class Recommendation(BaseModel):
     description: Optional[str] = None
     cover_image_url: Optional[str] = None
     release_date: Optional[date] = None
+    average_rating: Optional[float] = None
 
 
 class RecommendationResponse(BaseModel):

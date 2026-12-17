@@ -27,7 +27,7 @@ const DEFAULT_PREFERENCES = {
   favorite_genres: [],
   preferred_languages: [],
   content_types: ["movie", "tv_series"],
-  rating_threshold: 5,
+  rating_threshold: 0,
   discovery_interest: true,
 };
 
@@ -77,6 +77,12 @@ function RecommendationCard({ item }) {
           <p className="ai-card-meta">{metadata}</p>
         )}
 
+        <p className="ai-card-meta">
+          {item.average_rating != null
+            ? `Community rating: ${item.average_rating.toFixed(1)}/5`
+            : "Not yet rated"}
+        </p>
+
         <p className="ai-description">
           {item.description?.trim() ||
             "No description available."}
@@ -124,7 +130,15 @@ function AiRecommendationsPage() {
       try {
         const saved = await aiRecommendationApi.getPreferences(userId, token);
         if (cancelled) return;
-        setPreferences(saved);
+
+        setPreferences({
+          ...saved,
+          rating_threshold: Math.min(
+            5,
+            Math.max(0, Math.round(saved.rating_threshold))
+          ),
+        });
+
         setHasSavedPreferences(true);
         await loadRecommendations();
       } catch (error) {
@@ -256,19 +270,24 @@ function AiRecommendationsPage() {
         </fieldset>
 
         <label className="ai-field">
-          Minimum rating
+          Minimum rating (out of 5)
           <input
             type="number"
             disabled={busy}
             min="0"
-            max="10"
-            step="0.5"
+            max="5"
+            step="1"
             value={preferences.rating_threshold}
             onChange={(event) =>
               setPreferences((prev) => ({ ...prev, rating_threshold: Number(event.target.value) }))
             }
           />
         </label>
+
+        <p className="ai-note">
+          Select 0 for no minimum rating.
+          Unrated media may still appear in your recommendations.
+        </p>
 
         <label className="ai-field">
           <input
@@ -294,7 +313,10 @@ function AiRecommendationsPage() {
         {busy && <p>Loading...</p>}
         {!busy && !hasSavedPreferences && <p>Save your preferences to see recommendations.</p>}
         {!busy && hasSavedPreferences && recommendations.length === 0 && (
-          <p>No matches yet. Try selecting more genres or content types.</p>
+          <p>
+            No matches yet. Try selecting more genres,
+            content types, or lowering your minimum rating.
+          </p>
         )}
         <ol className="ai-results">
           {recommendations.map((item) => (
